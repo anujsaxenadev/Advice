@@ -348,7 +348,6 @@
         <blockquote class="card__text" id="adviceText">Unwrapping…</blockquote>
         <div class="card__actions">
           <button class="btn btn--primary" id="newAdvice" type="button">New advice</button>
-          <button class="btn" id="speak" type="button">Listen</button>
           <button class="btn" id="rewrap" type="button">Wrap again</button>
         </div>
       </article>
@@ -370,7 +369,6 @@
       const packet = document.getElementById("packet");
       const adviceText = document.getElementById("adviceText");
       const newAdviceBtn = document.getElementById("newAdvice");
-      const speakBtn = document.getElementById("speak");
       const rewrapBtn = document.getElementById("rewrap");
 
       let currentAdvice = "";
@@ -421,21 +419,10 @@
       function closePacket() {
         scene.classList.remove("is-open");
         packet.setAttribute("aria-expanded", "false");
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      }
-
-      function speakAdvice() {
-        if (!currentAdvice || !("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(currentAdvice);
-        utterance.lang = "en-US";
-        utterance.rate = 0.95;
-        window.speechSynthesis.speak(utterance);
       }
 
       packet.addEventListener("click", openPacket);
       newAdviceBtn.addEventListener("click", loadAdvice);
-      speakBtn.addEventListener("click", speakAdvice);
       rewrapBtn.addEventListener("click", closePacket);
     })();
   </script>

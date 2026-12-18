@@ -8,7 +8,7 @@ A simple Python program that gives useful advice on every run. It uses the [advi
 
 ## Web page
 
-Open `index.html` (or the GitHub Pages site) and click the packet. It unwraps with a smooth animation and shows a piece of advice. You can get new advice, listen to it, or wrap it again.
+Open `index.html` (or the GitHub Pages site) and click the packet. It unwraps with a smooth animation and shows a piece of advice. You can get new advice or wrap it again.
 
 ## Python program
 
