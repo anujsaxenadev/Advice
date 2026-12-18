@@ -1,5 +1,7 @@
 # Advice
 
+**Open the web page: [https://anujsaxenadev.github.io/Advice/](https://anujsaxenadev.github.io/Advice/)**
+
 A simple Python program that gives useful advice on every run. It uses the [adviceslip](https://adviceslip.com/) API to get the advice, prints it, and speaks it aloud with [gTTS](https://gtts.readthedocs.io/).
 
 ![Advice](https://raw.githubusercontent.com/anujsaxenadev/Advice/master/advice.png "Advice")
