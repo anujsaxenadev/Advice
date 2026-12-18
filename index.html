@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Unwrap a packet and get a piece of advice." />
+  <title>Advice — Unwrap a Packet</title>
+  <style>
+    :root {
+      --bg-1: #0f1024;
+      --bg-2: #1b1740;
+      --accent: #ffb347;
+      --accent-2: #ff7a59;
+      --ink: #f5f3ff;
+      --muted: #b9b3d9;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(60rem 40rem at 15% 10%, rgba(255, 179, 71, 0.16), transparent 60%),
+        radial-gradient(50rem 36rem at 85% 90%, rgba(255, 122, 89, 0.18), transparent 60%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      background-attachment: fixed;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      overflow-x: hidden;
+    }
+
+    .stage {
+      width: min(100%, 44rem);
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(120deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      margin: 0.5rem 0 2.5rem;
+      color: var(--muted);
+      font-size: clamp(0.95rem, 2.4vw, 1.1rem);
+    }
+
+    .scene {
+      position: relative;
+      min-height: 24rem;
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+    }
+
+    /* ---------- Packet ---------- */
+    .packet {
+      position: relative;
+      width: 15rem;
+      height: 11rem;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.5s var(--ease-out), opacity 0.45s ease;
+      animation: float 4s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .packet:hover { transform: translateY(-6px) scale(1.03); }
+    .packet:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 10px;
+      border-radius: 1rem;
+    }
+    .packet:active { transform: translateY(-2px) scale(0.99); }
+
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -8px; }
+    }
+
+    .packet__body {
+      position: absolute;
+      inset: 2.25rem 0 0;
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #ffcf7a, var(--accent) 45%, var(--accent-2));
+      box-shadow:
+        0 1.5rem 2.5rem rgba(0, 0, 0, 0.35),
+        inset 0 -0.5rem 1rem rgba(0, 0, 0, 0.12),
+        inset 0 0.35rem 0.6rem rgba(255, 255, 255, 0.35);
+      transform-origin: center bottom;
+      transition: transform 0.6s var(--ease-out), opacity 0.45s ease;
+    }
+
+    .packet__lid {
+      position: absolute;
+      top: 0;
+      left: -0.5rem;
+      right: -0.5rem;
+      height: 3.25rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(160deg, #ffe0a3, var(--accent) 55%, #f08a3c);
+      box-shadow: 0 0.6rem 1rem rgba(0, 0, 0, 0.25), inset 0 0.3rem 0.5rem rgba(255, 255, 255, 0.4);
+      transform-origin: center top;
+      transition: transform 0.7s var(--ease-out), opacity 0.4s ease 0.15s;
+      z-index: 3;
+    }
+
+    .packet__ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5rem;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #ff6b81, #e63956);
+      box-shadow: inset 0 0 0.4rem rgba(0, 0, 0, 0.15);
+      transition: transform 0.5s var(--ease-out), opacity 0.4s ease;
+      z-index: 4;
+    }
+
+    .packet__ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 2.75rem;
+      height: 1.4rem;
+      background: linear-gradient(90deg, #ff6b81, #e63956);
+      box-shadow: inset 0 0 0.4rem rgba(0, 0, 0, 0.15);
+      transition: transform 0.5s var(--ease-out), opacity 0.4s ease;
+      z-index: 4;
+    }
+
+    .packet__seal {
+      position: absolute;
+      top: 2.1rem;
+      left: 50%;
+      width: 3.4rem;
+      height: 3.4rem;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      background: radial-gradient(circle at 35% 30%, #ff8fa0, #d6284a 70%);
+      box-shadow: 0 0.4rem 0.9rem rgba(0, 0, 0, 0.3), inset 0 0.2rem 0.4rem rgba(255, 255, 255, 0.35);
+      transition: transform 0.45s var(--ease-spring), opacity 0.35s ease;
+      z-index: 5;
+    }
+
+    .packet__hint {
+      position: absolute;
+      left: 50%;
+      bottom: -2.75rem;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 0.9rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ---------- Open state ---------- */
+    .scene.is-open .packet {
+      animation: none;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.86) translateY(1rem);
+      transition: transform 0.55s var(--ease-out), opacity 0.4s ease 0.15s;
+    }
+
+    .scene.is-open .packet__lid {
+      transform: translateY(-3.5rem) rotateX(-115deg);
+      opacity: 0;
+    }
+
+    .scene.is-open .packet__ribbon-v {
+      transform: translateX(-50%) scaleY(0);
+      opacity: 0;
+    }
+
+    .scene.is-open .packet__ribbon-h {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+
+    .scene.is-open .packet__seal {
+      transform: translateX(-50%) scale(0) rotate(120deg);
+      opacity: 0;
+    }
+
+    .scene.is-open .packet__hint { opacity: 0; }
+
+    /* ---------- Advice card ---------- */
+    .card {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: min(100%, 34rem);
+      max-height: 100%;
+      padding: 2rem 1.75rem 1.5rem;
+      border-radius: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 2rem 4rem rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(2.5rem) scale(0.82) rotateX(18deg);
+      transform-origin: center bottom;
+      transition:
+        opacity 0.45s ease,
+        transform 0.75s var(--ease-spring),
+        visibility 0s linear 0.75s;
+      pointer-events: none;
+    }
+
+    .scene.is-open .card {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1) rotateX(0deg);
+      transition:
+        opacity 0.5s ease 0.2s,
+        transform 0.8s var(--ease-spring) 0.2s,
+        visibility 0s linear 0s;
+      pointer-events: auto;
+    }
+
+    .card__label {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .card__text {
+      margin: 0;
+      font-size: clamp(1.2rem, 3.4vw, 1.6rem);
+      line-height: 1.45;
+      font-weight: 600;
+      min-height: 4.5em;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .card__text.is-swapping {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+
+    .card__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .btn:active { transform: translateY(0) scale(0.97); }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .btn--primary {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #1a1024;
+    }
+
+    .btn--primary:hover {
+      background: linear-gradient(120deg, #ffc56b, #ff8c6e);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <h1 class="title">Advice</h1>
+    <p class="subtitle">Tap the packet to unwrap a piece of advice.</p>
+
+    <div class="scene" id="scene">
+      <button class="packet" id="packet" type="button" aria-expanded="false" aria-controls="card" aria-label="Unwrap the advice packet">
+        <span class="packet__body" aria-hidden="true"></span>
+        <span class="packet__lid" aria-hidden="true"></span>
+        <span class="packet__ribbon-v" aria-hidden="true"></span>
+        <span class="packet__ribbon-h" aria-hidden="true"></span>
+        <span class="packet__seal" aria-hidden="true">?</span>
+        <span class="packet__hint" aria-hidden="true">Click to unwrap</span>
+      </button>
+
+      <article class="card" id="card" aria-live="polite">
+        <p class="card__label">Advice</p>
+        <blockquote class="card__text" id="adviceText">Unwrapping…</blockquote>
+        <div class="card__actions">
+          <button class="btn btn--primary" id="newAdvice" type="button">New advice</button>
+          <button class="btn" id="speak" type="button">Listen</button>
+          <button class="btn" id="rewrap" type="button">Wrap again</button>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const API_URL = "https://api.adviceslip.com/advice";
+      const FALLBACK_ADVICE = [
+        "It is easy to sit up and take notice. What is difficult is getting up and taking action.",
+        "The best way to predict your future is to create it.",
+        "Small steps every day add up to big results."
+      ];
+
+      const scene = document.getElementById("scene");
+      const packet = document.getElementById("packet");
+      const adviceText = document.getElementById("adviceText");
+      const newAdviceBtn = document.getElementById("newAdvice");
+      const speakBtn = document.getElementById("speak");
+      const rewrapBtn = document.getElementById("rewrap");
+
+      let currentAdvice = "";
+
+      async function fetchAdvice() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(`${API_URL}?t=${Date.now()}`, {
+            signal: controller.signal,
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const advice = data?.slip?.advice;
+          if (typeof advice !== "string" || !advice.trim()) {
+            throw new Error("Empty advice");
+          }
+          return advice.trim();
+        } catch (error) {
+          return FALLBACK_ADVICE[Math.floor(Math.random() * FALLBACK_ADVICE.length)];
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function setAdvice(text) {
+        currentAdvice = text;
+        adviceText.classList.add("is-swapping");
+        setTimeout(() => {
+          adviceText.textContent = text;
+          adviceText.classList.remove("is-swapping");
+        }, 220);
+      }
+
+      async function loadAdvice() {
+        const advice = await fetchAdvice();
+        setAdvice(advice);
+      }
+
+      function openPacket() {
+        if (scene.classList.contains("is-open")) return;
+        scene.classList.add("is-open");
+        packet.setAttribute("aria-expanded", "true");
+        loadAdvice();
+      }
+
+      function closePacket() {
+        scene.classList.remove("is-open");
+        packet.setAttribute("aria-expanded", "false");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+
+      function speakAdvice() {
+        if (!currentAdvice || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(currentAdvice);
+        utterance.lang = "en-US";
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      packet.addEventListener("click", openPacket);
+      newAdviceBtn.addEventListener("click", loadAdvice);
+      speakBtn.addEventListener("click", speakAdvice);
+      rewrapBtn.addEventListener("click", closePacket);
+    })();
+  </script>
+</body>
+</html>
